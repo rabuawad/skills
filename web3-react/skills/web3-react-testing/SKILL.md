@@ -20,7 +20,9 @@ Keep these inputs/outputs dependency-free:
 - token/recipient/risk severity classification;
 - transaction engine reducer transitions, step ordering, error normalization, and dedupe key creation;
 - approval/permit choice, reset-to-zero rules, slippage arithmetic, price/quote staleness, route selection;
-- capability normalization and fallback decision.
+- capability normalization and fallback decision;
+- session status classification, fee-cap minimums, limit accounting, and execution-path selection (`web3-react-sessions`);
+- the primary-button state function and its precedence (`web3-react-ux`).
 
 Use fixed timestamps, chain IDs, addresses, `bigint` amounts, and fixtures. Assert semantic values, not implementation-specific hook calls.
 

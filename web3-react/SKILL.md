@@ -1,6 +1,6 @@
 ---
 name: web3-react
-description: Builds and upgrades production-grade EVM React applications with Viem and Wagmi. Use when setting up a React dapp, configuring wallets or chains, designing Web3 client architecture, migrating from ethers/web3.js, or applying Web3 security, reliability, performance, and testing practices. Load web3-react-onchain-data for reads and data caching; load web3-react-transactions for signatures, approvals, writes, and confirmations.
+description: Builds and upgrades production-grade EVM React applications with Viem and Wagmi. Use when setting up a React dapp, configuring wallets or chains, designing Web3 client architecture, migrating from ethers/web3.js, or applying Web3 security, reliability, performance, and testing practices. Load web3-react-onchain-data for reads and data caching; load web3-react-transactions for signatures, approvals, writes, and confirmations; load web3-react-sessions for session keys and prompt-free or gasless execution; load web3-react-ux for screens, forms, action buttons, and transaction feedback.
 ---
 
 # Production Web3 React Architecture
@@ -15,6 +15,8 @@ This skill is the entry point. Before implementing a focused feature, load:
 - `skills/web3-react-wallets/SKILL.md` for connectors, intentional reconnect, account identity, and capability discovery.
 - `skills/web3-react-dapp-security/SKILL.md` for pre-signing validation, risk scans, recipient/token/approval safety, and acknowledgement UX.
 - `skills/web3-react-account-abstraction/SKILL.md` for EIP-5792, ERC-4337, EIP-7702, paymasters, and embedded wallets.
+- `skills/web3-react-sessions/SKILL.md` for session keys, scoped delegate signing, relayed/gasless intents, session status and revocation, and one-click execution with a wallet-path fallback.
+- `skills/web3-react-ux/SKILL.md` for product UX: usable-before-connect screens, URL state, the primary action button, amount inputs, number formatting, in-place explanations, review steppers, and transaction feedback.
 - `skills/web3-react-defi-execution/SKILL.md` for quote freshness, slippage, route validation, and DeFi execution plans.
 - `skills/web3-react-testing/SKILL.md` for unit/integration/Anvil-fork E2E coverage.
 - `wagmi-development` only when modifying Wagmi itself rather than consuming it in an application.
@@ -25,9 +27,10 @@ Before changing code, establish:
 
 1. Framework and rendering boundary: Vite SPA, Next.js client/server components, Remix, etc.
 2. Installed versions of `viem`, `wagmi`, and `@tanstack/react-query`; write to the installed API, not a remembered version.
-3. Supported chain IDs, deployment addresses, ABI provenance, RPC policy, wallet connectors, and whether the app supports smart accounts / EIP-5792.
-4. The feature's authority model: immutable app config, on-chain state, API/indexer data, or local UI state.
+3. Supported chain IDs, deployment addresses, ABI provenance, RPC policy, wallet connectors, and whether the app supports smart accounts / EIP-5792 or session keys.
+4. The feature's authority model: immutable app config, onchain state, API/indexer data, or local UI state.
 5. The exact transaction and failure states a user can encounter.
+6. How many wallet prompts the core loop costs. If users repeat a bounded action many times, evaluate a session before optimizing individual prompts.
 
 Do not add a second Web3 provider, public client, query client, address registry, or transaction store when the application already has an appropriate one. Put chain definitions, addresses, ABIs, RPC policy, and feature support behind narrow shared modules; UI components should consume domain hooks, not construct clients or hardcode deployments.
 
@@ -117,6 +120,7 @@ Adapt environment-variable syntax and SSR behavior to the framework. Do not expo
 - Reconnect only intentionally persisted connectors. Do not surprise-connect every injected provider after storage is cleared or in embedded/iframe contexts.
 - When a feature needs a different chain, tell the user why, request exactly one switch, and handle rejection as cancellation—not an application error. Recheck account and chain after the await.
 - Guard features by a product-owned capability table: supported chain, deployment exists, connector capability, account type, and feature flag. Do not infer support from a chain ID alone.
+- Keep the product readable and explorable while disconnected, and keep the feature's target chain in the URL rather than in wallet state. `web3-react-ux` covers the primary-button state machine that sits on top of these states.
 
 ## Production Requirements
 
@@ -124,7 +128,7 @@ Adapt environment-variable syntax and SSR behavior to the framework. Do not expo
 
 - Centralize RPC endpoints, fallback policy, request timeouts, retry rules, and observability. A public read path should survive a single provider failure without silently mixing chain data.
 - Use batching/multicall deliberately for independent reads. Bound concurrency for large multi-chain work.
-- Surface fresh/on-chain data separately from indexed or API data when their lag changes a decision. Security or eligibility gates should fail closed when an essential verification read fails.
+- Surface fresh/onchain data separately from indexed or API data when their lag changes a decision. Security or eligibility gates should fail closed when an essential verification read fails.
 - Persist only deliberately selected query data. Version/bust persisted caches on schema changes and use BigInt-safe serialization. Never persist secrets, signing payloads, stale quote state, or account-specific data without an account-scoped persistence policy.
 
 ### Security and product correctness
@@ -151,11 +155,13 @@ Before calling a Web3 feature complete, verify:
 - [ ] All contracts and derived permissions are revalidated at submit time.
 - [ ] Post-confirmation invalidation/refetch is scoped and tested.
 - [ ] User-facing labels and warnings make the signing action understandable.
+- [ ] The primary button always names the one blocking reason; loading, stale, empty, and failed data states are distinct.
+- [ ] Any session key is scoped onchain (expiry, limits, fee cap), revocable in one click, never stored in plaintext, and the wallet path still works without it.
 - [ ] Unit, integration, and appropriate E2E checks pass.
 
 ## Source-Derived Patterns
 
-For the full audited pattern map and source-path rationale, read [Uniswap Interface Research Notes](references/uniswap-interface-patterns.md).
+For the full audited pattern map and source-path rationale, read [Uniswap Interface Research Notes](references/uniswap-interface-patterns.md). The session-key and product-UX skills are derived from a separate study of a shipped app: [Flying Tulip Research Notes](references/flying-tulip-patterns.md).
 
 This skill was distilled from the Uniswap Interface repository (examined at `0d49e580c1`), then generalized rather than copied:
 

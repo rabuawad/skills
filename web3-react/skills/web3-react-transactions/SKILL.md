@@ -5,7 +5,7 @@ description: Implements secure, understandable EVM transaction and signature flo
 
 # Web3 React Transactions
 
-Load `web3-react` for app/provider architecture and `web3-react-onchain-data` when the flow owns reads or query invalidation. Load `web3-react-transaction-engine` when the flow has durable/multiple dependent steps or must survive UI unmount. This skill covers execution: a user prompt, a broadcast, confirmation, failure, and post-confirmation reconciliation are different states.
+Load `web3-react` for app/provider architecture and `web3-react-onchain-data` when the flow owns reads or query invalidation. Load `web3-react-transaction-engine` when the flow has durable/multiple dependent steps or must survive UI unmount. Load `web3-react-sessions` when an action should execute from a scoped session key without a wallet prompt, and `web3-react-ux` for button states, review steppers, and feedback copy. This skill covers execution: a user prompt, a broadcast, confirmation, failure, and post-confirmation reconciliation are different states.
 
 ## Safety Contract
 
@@ -41,7 +41,7 @@ type TxPhase =
 
 For a multi-step flow use an explicit step list (`approve → permit/sign → action`, `source transaction → bridge finality → destination claim`). Advance a dependent step only after the prior required confirmation—not merely after it returns a hash. Persist enough non-sensitive transaction metadata (hash/batch ID, chain, account, feature, timestamp, semantic action) for an app-level watcher to continue status after the modal or route unmounts.
 
-Keep ephemeral form/modal state local. Keep pending transaction records in a feature-level store/service. Keep remote/on-chain state in the query cache. Do not make a component's mounted lifetime the source of truth for an in-flight transaction.
+Keep ephemeral form/modal state local. Keep pending transaction records in a feature-level store/service. Keep remote/onchain state in the query cache. Do not make a component's mounted lifetime the source of truth for an in-flight transaction.
 
 ## Preferred Contract Write: Simulate, Then Broadcast
 
@@ -128,10 +128,12 @@ Adapt exact options to the installed Wagmi version. In real code, avoid a closur
 
 For raw native transfers use `useSendTransaction` with the same chain validation, simulation/estimate policy, broadcast tracking, and receipt lifecycle. For custom user operations, EIP-5792 `wallet_sendCalls`, intents, or relayed transactions, use an adapter that exposes the same semantic phases; a batch ID or operation ID is not necessarily an explorer transaction hash.
 
+A session-signed, relayed action is still this state machine with a different signer and submitter: validation, fresh preflight, broadcast-is-not-success, receipt-backed confirmation, and cache reconciliation all apply. The wallet-prompt phase becomes local delegate signing, so its label must not tell the user to look at their wallet. The direct wallet flow in this skill remains the fallback path for every session-enabled action.
+
 ## Validation and Simulation Rules
 
 - Perform pure validation synchronously: parsed/normalized addresses, `parseUnits` inputs, amount > 0, balances, recipient rules, supported deployment, feature flag, deadline, and domain constraints.
-- Perform on-chain preflight as late as practical. A quote/allowance/pool can change after a modal opens.
+- Perform onchain preflight as late as practical. A quote/allowance/pool can change after a modal opens.
 - Pass the intended `account`, `chainId`, `value`, and all call args to simulation; simulating from a different account can hide permissions or balance failures.
 - Present a simulation revert as actionable UX where possible. Do not prompt a wallet anyway unless the product has a documented reason.
 - Treat gas estimates as estimates. Respect user-controlled fee settings only after validation and clear UX; do not blindly multiply them or overwrite EIP-1559 fields.
@@ -150,7 +152,7 @@ An ERC-20 approval is a distinct security decision, not invisible setup work.
 
 For EIP-2612/Permit2/EIP-712 signatures:
 
-- Obtain and validate on-chain nonce/allowance when the protocol requires it.
+- Obtain and validate onchain nonce/allowance when the protocol requires it.
 - Build a typed domain with the exact chain ID and verifying contract. Include a bounded expiration/deadline and display the semantic authorization.
 - Treat signature rejection as cancellation, not a generic error. Never log raw signatures.
 - A permit signature is not the same as consumed approval; after the consuming transaction confirms, refresh both allowance and feature state.
@@ -173,7 +175,7 @@ Decode custom Solidity errors from the ABI where possible. Do not expose raw RPC
 ## Confirmation, Finality, and Cache Reconciliation
 
 - Store `{ hash, chainId, account, action, submittedAt }` immediately after broadcast.
-- Use `useWaitForTransactionReceipt` or an app watcher for on-chain actions. Configure required confirmation count/finality for the operation's risk.
+- Use `useWaitForTransactionReceipt` or an app watcher for onchain actions. Configure required confirmation count/finality for the operation's risk.
 - Handle replacement/speed-up/cancel if the wallet/provider stack supports it; a replacement hash should update the tracked record.
 - After confirmed success, invalidate/refetch only the relevant account+chain+contract queries. Update indexed/API activity asynchronously; indexer lag must not flip a confirmed action back to pending.
 - Roll back failed optimistic state and always do a final targeted reconciliation after terminal error.

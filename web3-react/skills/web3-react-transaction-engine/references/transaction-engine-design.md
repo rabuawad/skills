@@ -54,7 +54,7 @@ The **external interface** is deliberately small: create a record, reduce an eve
 
 - A dependent step cannot request a wallet action until each predecessor confirms.
 - Broadcast, confirmation, revert, wallet rejection, and local/RPC failure are distinct.
-- A batch/user-operation ID can later resolve to its on-chain transaction hash without changing feature-owned identity.
+- A batch/user-operation ID can later resolve to its onchain transaction hash without changing feature-owned identity.
 - Persisted activity never contains a signature, private payload, raw typed data, full arbitrary calldata, or a closure needed to resume a flow.
 - Terminal transaction attempts stay immutable in history. Retrying creates a new attempt, avoiding a misleading “rejected then confirmed” record.
 
@@ -86,7 +86,7 @@ The runner should persist `step-requested` before showing a wallet prompt, persi
 
 ## Extracted Source Evidence
 
-- `apps/web/src/state/sagas/transactions/utils.ts`: explicit signature/on-chain steps, interruption boundaries, confirmation wait, duplicate detection, batch-ID-to-hash resolution, and rejection filtering.
+- `apps/web/src/state/sagas/transactions/utils.ts`: explicit signature/onchain steps, interruption boundaries, confirmation wait, duplicate detection, batch-ID-to-hash resolution, and rejection filtering.
 - `apps/web/src/state/transactions/adder.ts` and `hooks.tsx`: a durable record includes account, chain, semantic type info, timing, and pending status rather than only a local mutation result.
 - `packages/uniswap/src/features/transactions/types/transactionDetails.ts`: classic hashes, 4337 user-operation hashes, EIP-5792 batch IDs, receipts, replacement/cancellation, and final versus temporary states must not be collapsed into one `isLoading` flag.
 - `apps/web/src/features/transactions/TransactionWatcherProvider.tsx`: the watcher belongs above route/modal lifetime.

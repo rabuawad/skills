@@ -41,9 +41,9 @@ A `flag` can contain combined members, so equality and membership answer differe
 
 ## Revert reasons
 
-Use an on-chain reason string when a user or integrator benefits from receiving an explanatory revert. Vyper also permits a bare `assert` or `raise`; strings add deployment bytecode and runtime cost.
+Use an onchain reason string when a user or integrator benefits from receiving an explanatory revert. Vyper also permits a bare `assert` or `raise`; strings add deployment bytecode and runtime cost.
 
-For projects using Titanoboa, a `# dev: "..."` comment after an assertion lets Boa attach an off-chain developer reason when it can trace the source. It has no on-chain effect and Vyper ignores it as a comment. Tests can assert this reason with `boa.reverts(dev="...")`.
+For projects using Titanoboa, a `# dev: "..."` comment after an assertion lets Boa attach an off-chain developer reason when it can trace the source. It has no onchain effect and Vyper ignores it as a comment. Tests can assert this reason with `boa.reverts(dev="...")`.
 
 ```vyper
 @external
@@ -56,7 +56,7 @@ def reject_unsupported_operation():
     raise "unsupported operation"
 ```
 
-The dev comment is optional: add it where a clearer Titanoboa test failure is useful. Keep an on-chain reason string where callers need an on-chain message.
+The dev comment is optional: add it where a clearer Titanoboa test failure is useful. Keep an onchain reason string where callers need an onchain message.
 
 ## External calls and deployment
 

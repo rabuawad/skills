@@ -44,7 +44,7 @@ At minimum distinguish these states—never collapse them into a boolean:
 | `confirming` | A watcher is resolving the submitted reference. |
 | `confirmed` | Required receipt/finality condition was satisfied. |
 | `rejected` | User rejected a wallet prompt or required chain switch. This is cancellation, not an app failure. |
-| `reverted` | An on-chain operation landed unsuccessfully. |
+| `reverted` | An onchain operation landed unsuccessfully. |
 | `failed` | Validation, RPC, timeout, or invariant failure prevented success. |
 
 For flows with multiple steps, a later step can start only after every required predecessor is `confirmed`. A permit signature may complete directly from `awaiting-wallet`; an approval must normally obtain a successful receipt before the action step begins.
@@ -56,7 +56,7 @@ Persist a versioned, JSON-safe record scoped by:
 - immutable record ID and optional feature-owned `dedupeKey`;
 - account, chain ID, semantic action/type, creation/update time;
 - ordered semantic steps with phase, safe label, and a reference if submitted;
-- transaction hash, user-operation hash, or EIP-5792 batch ID as distinct reference kinds;
+- transaction hash, user-operation hash, EIP-5792 batch ID, or relayed-intent ID as distinct reference kinds;
 - a minimal receipt/finality summary and a categorized, safe error summary.
 
 **Never persist** private keys, signatures, raw typed data, session credentials, arbitrary backend responses, complete calldata by default, or React closures. Keep the prepared executable request in memory or reconstruct it from current, validated domain state. After a refresh, the engine can safely watch submitted references; any unsigned next step should be reconstructed and revalidated rather than blindly resumed.
@@ -94,11 +94,13 @@ type Reference =
   | { kind: 'transaction'; chainId: number; hash: `0x${string}` }
   | { kind: 'user-operation'; chainId: number; userOpHash: `0x${string}`; transactionHash?: `0x${string}` }
   | { kind: 'wallet-call'; chainId: number; batchId: string; transactionHash?: `0x${string}` }
+  | { kind: 'relayed-intent'; chainId: number; intentId: string; transactionHash?: `0x${string}` }
 ```
 
 - A normal transaction hash is observed through the chain's public client.
-- A 4337 user-op hash needs bundler/entry-point-aware resolution to its on-chain hash and can expire without a receipt.
-- An EIP-5792 batch ID might resolve through `wallet_getCallsStatus`, then later yield an on-chain hash. Do not put a batch ID in an explorer URL.
+- A 4337 user-op hash needs bundler/entry-point-aware resolution to its onchain hash and can expire without a receipt.
+- An EIP-5792 batch ID might resolve through `wallet_getCallsStatus`, then later yield an onchain hash. Do not put a batch ID in an explorer URL.
+- A relayed intent (a session-key or gasless action handed to a relayer) is acknowledged with the relayer's ID, sometimes with a hash. The relayer can resubmit or drop it; resolve through the relayer's status endpoint and the chain, and treat only a receipt as confirmation. See `web3-react-sessions`.
 - A replacement/speed-up/cancellation needs a link from the original record to the replacement reference and an explicit final state for the original.
 
 ## Root Watcher and Reconciliation
@@ -155,7 +157,7 @@ Test adapters separately with mocked wallet/public clients. Then E2E test the fu
 
 ## Source-Derived Patterns
 
-- `apps/web/src/state/sagas/transactions/utils.ts`: ordered signature/on-chain steps, duplicate detection, interrupt handling, receipt wait, approval-modification checks, and batch ID resolution.
+- `apps/web/src/state/sagas/transactions/utils.ts`: ordered signature/onchain steps, duplicate detection, interrupt handling, receipt wait, approval-modification checks, and batch ID resolution.
 - `apps/web/src/state/transactions/adder.ts` and `hooks.tsx`: record transactions with owner/account, chain, semantic type, timing, and pending state—not just a component mutation result.
 - `packages/uniswap/src/features/transactions/types/transactionDetails.ts`: distinguish hashes, user-op hashes, batch IDs, replacements/cancellations, and final/temporary states.
 - `apps/web/src/features/transactions/TransactionWatcherProvider.tsx`: watcher lifetime exceeds feature UI lifetime.

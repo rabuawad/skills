@@ -31,7 +31,7 @@ one. Use `//` for integer division and `/` for decimal division; account for sig
 - A `min`/`max` operation between values of different scales.
 - N-segment geometric/arithmetic averaging that satisfies per-segment constraints but violates the monolithic invariant callers assume — `Σ f(segment_i)` where the caller expects `f(Σ segment_i)`. Seam: precision × invariant.
 - A tree walker scaling by node width on the visit path but skipping the scaling on the non-visit path — the invariant "subtree-value(node) = width-scaled Σ children" silently breaks at every non-visit ancestor. Seam: precision × invariant.
-- `query_x` and `do_x` using the same inputs but the view's math omits a penalty/fee/accrual term applied by the write — off-chain integrators trust the wrong number while on-chain comparisons see drift. Seam: precision × invariant.
+- `query_x` and `do_x` using the same inputs but the view's math omits a penalty/fee/accrual term applied by the write — off-chain integrators trust the wrong number while onchain comparisons see drift. Seam: precision × invariant.
 - A function that approves `out + fee` but consumes `out - fee`, leaving `2·fee` residual allowance per call — cumulative drift after N calls = `N · 2 · fee`. Seam: precision × invariant.
 - Per-position caps in collateral units checked against funding-rate values computed in a different scale — the cap passes while the actual delta exceeds it. Seam: boundary × precision.
 - A `rate_at_target` updated mid-epoch instead of at the boundary — later readers in the same epoch see a different compounded value than earlier readers. Seam: precision × invariant (epoch boundary).

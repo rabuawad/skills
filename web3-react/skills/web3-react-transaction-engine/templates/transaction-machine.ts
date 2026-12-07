@@ -27,6 +27,7 @@ export type TransactionReference =
   | { kind: 'transaction'; chainId: number; hash: `0x${string}` }
   | { kind: 'user-operation'; chainId: number; userOpHash: `0x${string}`; transactionHash?: `0x${string}` }
   | { kind: 'wallet-call'; chainId: number; batchId: string; transactionHash?: `0x${string}` }
+  | { kind: 'relayed-intent'; chainId: number; intentId: string; transactionHash?: `0x${string}` }
 
 /** Serializable, redacted receipt details. Keep quantities as strings for JSON persistence. */
 export type Confirmation = {
@@ -183,7 +184,7 @@ function transitionStep(step: TransactionStep, event: Exclude<TransactionEvent, 
     case 'step-submitted':
       assertPhase(step, ['awaiting-wallet'], event)
       if (step.kind === 'signature') {
-        throw new Error(`Signature step ${step.id} cannot be submitted on-chain`)
+        throw new Error(`Signature step ${step.id} cannot be submitted onchain`)
       }
       return { ...step, phase: 'submitted', reference: event.reference, updatedAt: event.at }
     case 'step-confirming':
