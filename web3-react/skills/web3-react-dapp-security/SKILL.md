@@ -70,6 +70,7 @@ Treat an approval/permit/delegation as its own high-impact action.
 - For ERC-20 reset-to-zero tokens, show reset and set as separate steps and receipts.
 - EIP-2612/Permit2/EIP-712 signatures must bind exact `chainId`, verifying contract, owner, nonce, amount, spender, and bounded deadline. Do not store raw signatures.
 - Delegation/EIP-7702 changes account execution semantics; require its own explicit, comprehensible confirmation and capability checks.
+- A session-key grant is a standing delegation to a key the page holds. Review it like an approval: delegate address, absolute expiry, each token limit, fee cap, what the key can and cannot do. Unlimited limits need an explicit opt-in. Assume the key can be stolen by script in the origin, so the onchain scope — not client storage — must bound the loss. Load `web3-react-sessions`.
 
 ## Recipient and Token Protection
 

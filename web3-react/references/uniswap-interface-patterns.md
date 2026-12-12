@@ -100,11 +100,11 @@ Disable a query until its real inputs are valid; never substitute a zero address
 - `packages/uniswap/src/features/portfolio/api.ts`
 - `packages/uniswap/src/features/portfolio/portfolioUpdates/fetchOnChainBalances.ts`
 
-The old currency-balance hook uses indexed data as a fallback when the wallet is not synced to a chain. The portfolio refresh path fetches direct on-chain balances and treats USD valuation as best effort: price lookup failure does not erase a confirmed balance.
+The old currency-balance hook uses indexed data as a fallback when the wallet is not synced to a chain. The portfolio refresh path fetches direct onchain balances and treats USD valuation as best effort: price lookup failure does not erase a confirmed balance.
 
 **Generalized rule**
 
-Use indexed data for discovery/history/aggregates and targeted RPC reads for security/transaction decisions. A price/indexer error cannot turn a confirmed on-chain quantity into zero. Describe the freshness source where a user could otherwise make an unsafe decision.
+Use indexed data for discovery/history/aggregates and targeted RPC reads for security/transaction decisions. A price/indexer error cannot turn a confirmed onchain quantity into zero. Describe the freshness source where a user could otherwise make an unsafe decision.
 
 ### 7. Cache correctness requires cancellation, narrow predicates, and reconciliation
 
@@ -143,7 +143,7 @@ Specify query staleness, GC, retry, focus/reconnect behavior, persistence allowl
 - `apps/web/src/pages/Liquidity/CreateAuction/hooks/useCreateAuctionSubmit.ts`
 - `apps/web/src/pages/Liquidity/CreateAuction/hooks/useLaunchAuctionFlow.ts`
 
-The create-auction flow rechecks connected wallet identity, start time, wallet-bound OAuth verification, on-chain balance, and emission-window validity immediately before requesting executable transaction data. It prefetches the idempotent backend preparation when a review modal opens, but submits only the prepared result and keeps it available after user rejection.
+The create-auction flow rechecks connected wallet identity, start time, wallet-bound OAuth verification, onchain balance, and emission-window validity immediately before requesting executable transaction data. It prefetches the idempotent backend preparation when a review modal opens, but submits only the prepared result and keeps it available after user rejection.
 
 **Generalized rule**
 
@@ -157,7 +157,7 @@ Prefetch to improve latency, but revalidate dynamic data at submit. Backend-gene
 - `apps/web/src/state/sagas/createAuction/submitAuctionLaunchSaga.ts`
 - `apps/web/src/features/transactions/TransactionWatcherProvider.tsx`
 
-The migration hook tracks a submitted hash, uses `useWaitForTransactionReceipt`, and only updates in-session auction state after success. The launch saga waits for the approval receipt before submitting the final launch transaction. It also distinguishes EIP-5792 batch ID handling from a usable on-chain explorer hash.
+The migration hook tracks a submitted hash, uses `useWaitForTransactionReceipt`, and only updates in-session auction state after success. The launch saga waits for the approval receipt before submitting the final launch transaction. It also distinguishes EIP-5792 batch ID handling from a usable onchain explorer hash.
 
 **Generalized rule**
 
@@ -204,7 +204,7 @@ The repository includes hook/component unit tests, transaction and route E2E, Wa
 
 **Generalized rule**
 
-Unit-test pure calldata/query-key/validation/error-mapping functions. Hook-test loading/error/identity changes. E2E test the on-chain effect, chain switch, user rejection, and pending-to-confirmed state against Anvil/fork/testnet—not only mocked library hooks.
+Unit-test pure calldata/query-key/validation/error-mapping functions. Hook-test loading/error/identity changes. E2E test the onchain effect, chain switch, user rejection, and pending-to-confirmed state against Anvil/fork/testnet—not only mocked library hooks.
 
 ## What Not To Copy Blindly
 
@@ -220,7 +220,7 @@ For a new or upgraded EVM React app, the smallest durable shape is:
 
 1. `web3/config.ts`: chains, transports, connectors, Wagmi module registration.
 2. `web3/contracts/`: audited ABI exports and per-chain deployment lookup/feature support.
-3. `web3/queries/`: key factories/query-option factories and domain hooks for on-chain/API data.
+3. `web3/queries/`: key factories/query-option factories and domain hooks for onchain/API data.
 4. `web3/transactions/`: pure preparation/validation, per-action submit adapters, persistent tracker/watcher, receipt reconciliation, error normalization.
 5. `features/<feature>/`: presentational components and feature-specific form state that use those modules.
 6. `test/`: deterministic unit tests plus Anvil/fork E2E fixtures for critical calls.

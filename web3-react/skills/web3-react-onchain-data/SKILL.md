@@ -1,9 +1,9 @@
 ---
 name: web3-react-onchain-data
-description: Implements reliable on-chain reads and Web3 data layers in React with Viem, Wagmi, and TanStack Query. Use for useReadContract/useReadContracts, multicalls, balances, allowances, block data, logs/events, indexer/API reconciliation, cache keys, invalidation, polling, query persistence, or multi-chain reads.
+description: Implements reliable onchain reads and Web3 data layers in React with Viem, Wagmi, and TanStack Query. Use for useReadContract/useReadContracts, multicalls, balances, allowances, block data, logs/events, indexer/API reconciliation, cache keys, invalidation, polling, query persistence, or multi-chain reads.
 ---
 
-# Web3 React On-Chain Data
+# Web3 React onchain Data
 
 Load `web3-react` first if the application does not already have a sound Wagmi/public-client architecture. Use this skill for data reads—not signing or writes; load `../web3-react-transactions/SKILL.md` for those.
 
@@ -13,11 +13,11 @@ Classify every displayed value before implementing it:
 
 | Need | Preferred source | Notes |
 | --- | --- | --- |
-| Contract permission, balance available to spend, nonce, claim eligibility, invariant | direct on-chain RPC read | Security/transaction gates fail closed on an essential read error. |
+| Contract permission, balance available to spend, nonce, claim eligibility, invariant | direct onchain RPC read | Security/transaction gates fail closed on an essential read error. |
 | Token metadata/deployment | versioned local registry or verified metadata service | Validate chain/address; do not let an unverified logo/list imply safety. |
 | Portfolio, history, charts, search, aggregate totals | indexed/API data | Fast and rich, but potentially stale or incomplete. Label/reconcile when a decision depends on it. |
 | Current operation inputs | local form state | Parse and validate at the boundary; it is never an authority for execution. |
-| A just-submitted transaction's effect | scoped optimistic cache plus receipt/event/on-chain reconciliation | Never claim final success from broadcast alone. |
+| A just-submitted transaction's effect | scoped optimistic cache plus receipt/event/onchain reconciliation | Never claim final success from broadcast alone. |
 
 Use the configured app public client/Wagmi transport for reads. It works while a wallet is disconnected and prevents connector-specific RPC limits or wrong endpoints from becoming your backend.
 
@@ -149,14 +149,14 @@ Keep watcher ownership high enough in the tree that it is not mounted once per l
 
 Use `blockTag: 'pending'` only when a documented feature genuinely needs pending-state prediction and the selected RPC supports it. Make its provisional nature explicit; ordinary portfolio data should use confirmed/latest state.
 
-## Indexer/API + On-Chain Reconciliation
+## Indexer/API + onchain Reconciliation
 
 A top-tier dapp often needs both data sources:
 
 1. Render indexer/API data for history, search, and broad portfolio views.
-2. Read targeted on-chain state for the action the user is about to take.
+2. Read targeted onchain state for the action the user is about to take.
 3. After confirmation, update/invalidate the exact account/chain/token cache entries.
-4. Reconcile with the indexer asynchronously; do not overwrite a confirmed on-chain result with an older API response.
+4. Reconcile with the indexer asynchronously; do not overwrite a confirmed onchain result with an older API response.
 
 If doing an optimistic mutation:
 
@@ -188,6 +188,6 @@ Generalized from Uniswap Interface source (examined at `0d49e580c1`):
 - `apps/web/src/hooks/useTokenAllowance.ts` and `usePermitAllowance.ts`: a read is explicitly enabled only with owner/spender/address inputs and is refreshed when the relevant transaction type confirms.
 - `apps/web/src/lib/hooks/useCurrencyBalance.ts` and `features/Liquidity/hooks/useV4PoolsInitializedOnChain.ts`: typed `useReadContracts`, stable construction, same-chain batching, positional result checks, and fail-closed eligibility behavior.
 - `apps/web/src/hooks/useMultiChainBlockInfo.ts`: explicit per-chain query keys, block-specific freshness, parallel multi-chain requests, and immutable historical timestamp caching.
-- `packages/uniswap/src/features/portfolio/api.ts` and `portfolioUpdates/fetchOnChainBalances.ts`: on-chain balance refreshes are distinct from indexed portfolio data; best-effort price enrichment must not erase a confirmed balance.
+- `packages/uniswap/src/features/portfolio/api.ts` and `portfolioUpdates/fetchOnChainBalances.ts`: onchain balance refreshes are distinct from indexed portfolio data; best-effort price enrichment must not erase a confirmed balance.
 - `packages/uniswap/src/features/dataApi/balances/portfolioCacheUpdater.ts`: cancel matching in-flight queries before an optimistic write, update all relevant filtered variants with a narrow predicate, then reconcile.
 - `packages/react-query/src/createQueryClient.ts`: bounded retry policy and explicit freshness/cache defaults rather than accidental global behavior.

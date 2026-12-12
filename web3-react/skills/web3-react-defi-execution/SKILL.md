@@ -119,4 +119,4 @@ Unit test request building, bound rounding, quote keys, staleness/digest invalid
 - `packages/uniswap/src/features/transactions/swap/utils/generateSwapTransactionSteps.ts`: derive protocol-specific approval/revocation/permit/execution steps as testable domain data before execution.
 - `packages/uniswap/src/features/transactions/swap/plan/slippage.ts`: multi-step risk compounds; do not present only an arbitrary individual-step tolerance.
 - `packages/uniswap/src/features/transactions/swap/services/warningService.ts`: warnings are explicit, scoped product state rather than generic errors or permanent global dismissals.
-- `apps/web/src/pages/Swap/Swap/Swap.anvil.e2e.test.ts`: exercise quote configuration, permit behavior, warning acknowledgement, actual wallet flow, and on-chain postconditions together.
+- `apps/web/src/pages/Swap/Swap/Swap.anvil.e2e.test.ts`: exercise quote configuration, permit behavior, warning acknowledgement, actual wallet flow, and onchain postconditions together.

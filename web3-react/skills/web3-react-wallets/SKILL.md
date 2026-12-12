@@ -15,7 +15,7 @@ Feature components should not know connector IDs, WalletConnect storage, iframe 
 interface WalletConnection {
   connect(input: { walletId: string }): Promise<{ connected: boolean }>
   disconnect(): Promise<void>
-  switchTo(chainId: number): Promise<'switched' | 'already-on-chain' | 'rejected' | 'unsupported'>
+  switchTo(chainId: number): Promise<'switched' | 'already-onchain' | 'rejected' | 'unsupported'>
 }
 ```
 
@@ -48,7 +48,7 @@ Maintain one normalized account state surface for UI/features with distinct stat
 - `switching-chain`
 - `error` only for unexpected failures
 
-On account/connector/chain changes, clear or scope account-specific UI state, transaction filters, persisted query data, capability data, and sensitive analytics identity. Do not treat an injected provider's presence as user authorization.
+On account/connector/chain changes, clear or scope account-specific UI state, transaction filters, persisted query data, capability data, session-key state, and sensitive analytics identity. Drop any unlocked session secret from memory on disconnect or account switch; a session granted by one account must never be shown or used under another (`web3-react-sessions`). Do not treat an injected provider's presence as user authorization.
 
 ## Connection Rules
 
@@ -79,7 +79,7 @@ Do not reconnect every connector whose `isAuthorized()` probe succeeds: injected
 The target feature decides its required chain. The wallet module only executes a safe switch:
 
 1. Confirm the chain is product-supported and deployed for the feature.
-2. If already on it, return `already-on-chain`; some wallets reject unnecessary switches.
+2. If already on it, return `already-onchain`; some wallets reject unnecessary switches.
 3. Prompt once with clear feature context.
 4. Normalize a user rejection as cancellation; do not log/display a generic error.
 5. After await, re-read account and chain before signing/simulating. Do not reuse a connector client captured before switching.

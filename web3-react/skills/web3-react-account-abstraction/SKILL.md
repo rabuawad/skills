@@ -1,6 +1,6 @@
 ---
 name: web3-react-account-abstraction
-description: Adds smart-account and advanced wallet execution safely to React dapps: EIP-5792 wallet_sendCalls batches, ERC-4337 user operations, EIP-7702 delegations, paymasters, passkeys, wallet capability negotiation, operation status tracking, and EOA fallbacks. Use when implementing account abstraction, batched calls, gas sponsorship, embedded wallets, or delegated execution.
+description: Adds smart-account and advanced wallet execution safely to React dapps: EIP-5792 wallet_sendCalls batches, ERC-4337 user operations, EIP-7702 delegations, paymasters, passkeys, wallet capability negotiation, operation status tracking, and EOA fallbacks. Use when implementing account abstraction, batched calls, gas sponsorship, embedded wallets, wallet-granted execution permissions (ERC-7715/7710), or delegated execution. Load web3-react-sessions for session-key design and UX.
 ---
 
 # Web3 React Account Abstraction
@@ -34,7 +34,7 @@ Before calling `wallet_sendCalls`:
 - render all calls/aggregate asset effects in review UI; batching must not hide an approval or delegation;
 - create a durable reference with `{ kind: 'wallet-call', batchId, chainId }` immediately on return.
 
-`batchId` is not necessarily an on-chain transaction hash. Watch it through `wallet_getCallsStatus` or a wallet-specific status adapter. When it resolves, attach the actual hash/receipt to the same record; only then create explorer links or treat it as on-chain confirmation.
+`batchId` is not necessarily an onchain transaction hash. Watch it through `wallet_getCallsStatus` or a wallet-specific status adapter. When it resolves, attach the actual hash/receipt to the same record; only then create explorer links or treat it as onchain confirmation.
 
 ## ERC-4337 User Operations
 
@@ -67,6 +67,17 @@ EIP-7702 changes the authority model of an EOA. Treat delegation authorization a
 - record whether the executed operation actually includes delegation, but do not persist authorization signatures.
 
 Do not use EIP-7702 merely as a transport optimization. Require explicit product and audit rationale.
+
+## Wallet-Granted Permissions (ERC-7715 / ERC-7710)
+
+A wallet can grant an app-held session account a scoped permission, later redeemed through a delegation manager. This is one of several ways to enforce a session scope; `web3-react-sessions` owns the model choice, key custody, status, and UX. When the wallet is the enforcer:
+
+- Discover support at runtime with the wallet's supported-permissions query. Do not gate on wallet brand or version strings.
+- The method names and request schema changed between drafts (`wallet_grantPermissions` became `wallet_requestExecutionPermissions`, with companion revoke and query methods). Library actions can lag the spec; read the installed SDK's types and the wallet's current docs before coding.
+- Validate the response as untrusted data: chain, granted account, permission type and amounts, expiry and its unit, and the returned context and delegation manager address.
+- The wallet may adjust what was requested. Display what was **granted**, not what was asked for.
+- Persist the permission context under an account-, chain-, and origin-scoped record, treat it as a credential (no logs, telemetry, or URLs), and expose revocation in the app as well as relying on the wallet's own UI.
+- Redemption is an advanced execution path with its own reference kind and status adapter; keep the ordinary wallet path as the fallback.
 
 ## Embedded Wallets and Passkeys
 

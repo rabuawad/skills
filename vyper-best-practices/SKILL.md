@@ -35,7 +35,7 @@ Vyper favors module composition. Reuse implementation through imported modules; 
 
 ## Reverts and developer feedback
 
-Vyper `assert` and `raise` may include an on-chain reason string, but the string is optional. Do not default to an on-chain string solely for developer diagnostics; keep one when transaction users or integrators need it. For Titanoboa projects, an optional `# dev: "..."` comment on an assertion can provide a clearer off-chain test failure without adding an on-chain string. This comment is a Titanoboa convention, not Vyper runtime syntax; use it selectively.
+Vyper `assert` and `raise` may include an onchain reason string, but the string is optional. Do not default to an onchain string solely for developer diagnostics; keep one when transaction users or integrators need it. For Titanoboa projects, an optional `# dev: "..."` comment on an assertion can provide a clearer off-chain test failure without adding an onchain string. This comment is a Titanoboa convention, not Vyper runtime syntax; use it selectively.
 
 ## Documentation and layout
 
